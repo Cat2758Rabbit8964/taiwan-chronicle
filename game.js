@@ -6,14 +6,11 @@ const CATS = ['R', 'E', 'S', 'X', 'A'];
 const LABEL = 'ABCDE';
 const MIN_PEOPLE = 6;      // 一個時間帶至少要有幾位資格人物才會列出
 const MIN_PER_CAREER = 2;
-const KEEP = 2;            // 選擇之後至少要剩幾位,否則故事會轉折
-const MAX_PRE = 3;         // 最後一章之前最多問幾個情境題
-const MIN_PRE = 2;         // 最後一章之前至少問幾個(加上最後一章,至少三個情境題)
 let data = null;
 let bd = {};     // data/backdrops.json:各時間帶的底圖(台灣事件簿的老照片)
 let harm = {};   // 結果頁「加害者是誰」區塊的資料(data/harm.json,由 scripts/game/harm_data.py --publish 產生)
 let exam = null;
-let st = null; // { birth, bands, band, pool, career, asked, usedSit }
+let st = null; // { birth, bands, band, pool, career, asked }
 
 function el(tag, attrs = {}, ...kids) {
   const n = document.createElement(tag);
@@ -87,7 +84,7 @@ function birthdayPage() {
     el('button', { class: 'btn', type: 'submit' }, '出發'), msg);
   show(
     el('h1', {}, '找尋您的前世'),
-    el('p', { class: 'lead' }, '選擇生日,系統會把你帶回過去的某個時間。故事會替你安排一連串的抉擇;你走的每一步,最後都會對回一位真實存在過的人,在歷史上真正做過的事。有時命運不照你的意思走,那也會被寫進故事裡。'),
+    el('p', { class: 'lead' }, '選擇生日,系統會把你帶回過去的某個時間。先走一趟命運的考場,再回答兩個問題,最後對回一位真實存在過的人,在歷史上真正做過的事。'),
     el('div', { class: 'card' }, form),
     typeof Hall !== 'undefined' && Hall.on ? el('div', { class: 'row' }, el('button', { class: 'btn ghost', type: 'button', onclick: () => Hall.page(null, birthdayPage) }, '芳名錄')) : null,
     accountBar());
@@ -106,7 +103,7 @@ function begin(birth, msg, round = 0, usedBands = []) {
   const total = w.reduce((x, y) => x + y, 0);
   let r = hash(birth + 'b' + round) % total, i = 0;
   while (r >= w[i]) { r -= w[i]; i++; }
-  st = { birth, round, usedBands: [...usedBands, ok[i].id], band: null, pool: [], career: null, asked: [], usedSit: [] };
+  st = { birth, round, usedBands: [...usedBands, ok[i].id], band: null, pool: [], career: null, asked: [] };
   chooseBand(ok[i]);
 }
 
@@ -114,18 +111,10 @@ function chooseBand(b) {
   st.band = b;
   backdrop(b.id, st.birth + 'x');
   st.pool = eligible(st.birth).filter((p) => p.band === b.id && p.acts.L);
-  st.career = null; st.asked = []; st.usedSit = [];
+  st.career = null; st.asked = [];
   askCareer();
 }
 
-/* ───── 故事轉折 ───── */
-function interlude(text, then) {
-  show(
-    el('p', { class: 'persona' }, '命運的轉折'),
-    el('h2', {}, '然而……'),
-    el('p', { class: 'scene' }, text),
-    el('div', { class: 'row' }, el('button', { class: 'btn', type: 'button', onclick: then }, '繼續')));
-}
 function ask(kicker, title, scene, opts) {
   show(
     el('p', { class: 'persona' }, kicker),
@@ -140,34 +129,17 @@ function weightedPick(list, salt) {
   for (const p of list) { r -= p.wt ?? 1; if (r < 0) return p; }
   return list[list.length - 1];
 }
-// 轉折時,優先把使用者帶往「目前出場機會較少的人」所在的選項(用 wt 加總當權重)
-function pickAltW(options, weightOf, salt) {
-  if (!options.length) return null;
-  const total = options.reduce((a, o) => a + weightOf(o), 0);
-  let r = ((hash(salt) % 1000003) / 1000003) * total;
-  for (const o of options) { r -= weightOf(o); if (r < 0) return o; }
-  return options[options.length - 1];
-}
-function pickAlt(options, salt) { return options.length ? shuffled(options, st.birth + salt)[0] : null; }
 
 /* ───── 志向:由考試成績決定 ───── */
 const careerName = (c) => data.q1.careers[c].split(':')[0];
 function askCareer() {
   Exam.run(exam, careerName, (res) => chooseCareer(res.career, res));
 }
+// 志向只影響結果人物的優先順序,不限制候選人;考完之後直接進四扇門的房間
 function chooseCareer(c, res) {
-  // 志向只影響故事與配對優先順序,不限制候選人;但該志向在這個時間帶人太少時,故事仍會轉折
-  const count = careerCount(st.pool);
-  if ((count[c] || 0) >= KEEP) return applyCareer(c, c, false, res);
-  const alt = pickAlt(CAREER_ORDER.filter((x) => x !== c && (count[x] || 0) >= KEEP), 'ca' + c);
-  if (!alt) return applyCareer(c, c, false, res);
-  const T = data.twist.career;
-  interlude(`時機不對。${T[c]}之路比你預期的更難走,幾番波折之後,你最後走向了${T[alt]}之路。`, () => applyCareer(c, alt, true, res));
-}
-function applyCareer(chosen, eff, twisted, res) {
-  st.career = eff;
-  st.asked.push({ kind: 'career', chosen, eff, twisted, res, text: careerName(eff), chosenText: careerName(chosen) });
-  next();
+  st.career = c;
+  st.asked.push({ kind: 'career', eff: c, res, text: careerName(c) });
+  roomDoors(next);
 }
 
 /* ───── 情境題:故事式,選項分五類 ───── */
@@ -177,95 +149,46 @@ function catCount(pool, sit) {
   for (const p of docs(pool, sit)) for (const c of new Set(p.acts[sit].map((a) => a.c))) n[c] = (n[c] || 0) + 1;
   return n;
 }
-function feasible(pool, sit, k = KEEP) { return Object.values(catCount(pool, sit)).some((n) => n >= k); }
-const byCat = (pool, sit, c) => pool.filter((p) => p.acts[sit] && p.acts[sit].some((a) => a.c === c));
-// 這條路走得完嗎?還需要 preNeed 個前置情境題,最後再問「最後一章」。
-// 第一個前置情境之後至少要剩 KEEP 位;之後的情境與最後一章只要還剩 1 位就算數(這樣每位人物都有機會走到結果)
-const keepFor = (nPreAsked) => (nPreAsked === 0 ? KEEP : 1);
-function viable(pool, used, preNeed) {
-  if (pool.length < 1) return false;
-  if (preNeed === 0) return feasible(pool, 'L', 1);
-  return PRE_SITS.some((s) => !used.includes(s) && CATS.some((c) => {
-    const nx = byCat(pool, s, c);
-    return nx.length >= keepFor(used.length) && viable(nx, [...used, s], preNeed - 1);
-  }));
+// 第一題的某個答案選下去之後,第二題還有幾個選項
+const lastCount = (sit, c) => Object.keys(catCount(st.pool.filter((p) => p.acts[sit] && p.acts[sit].some((a) => a.c === c)), 'L')).length;
+// 第一題可以列出的答案:只列選完後第二題至少有 2 個選項的;一個都沒有時,列第二題選項最多的
+function firstCats(sit) {
+  const cc = catCount(st.pool, sit), all = CATS.filter((c) => (cc[c] || 0) > 0);
+  const best = Math.max(0, ...all.map((c) => lastCount(sit, c)));
+  return all.filter((c) => lastCount(sit, c) >= Math.min(2, best));
 }
-const preAsked = () => st.asked.filter((a) => a.kind === 'sit' && a.sit !== 'L').length;
-const preNeedNow = () => Math.max(0, MIN_PRE - preAsked());
-
+// 一局只問兩題:第一題「經歷」(四個情境挑一個),第二題「過世的事件」(最後一章 L)。只列出有對應人物的選項
 function next() {
-  const nPre = st.asked.filter((a) => a.kind === 'sit' && a.sit !== 'L').length;
-  const hasL = st.asked.some((a) => a.sit === 'L');
-  if (!hasL && nPre < MAX_PRE && st.pool.length > KEEP) {
-    const need = Math.max(0, preNeedNow() - 1);
-    const free = PRE_SITS.filter((s) => !st.usedSit.includes(s) && CATS.some((c) => {
-      const nx = byCat(st.pool, s, c);
-      return nx.length >= keepFor(st.usedSit.length) && viable(nx, [...st.usedSit, s], need);
-    }));
+  if (!st.asked.some((a) => a.kind === 'sit')) {
+    const seed = st.birth + st.round;
+    const have = PRE_SITS.filter((s) => docs(st.pool, s).length);
+    // 優先挑「第一題有得選、第二題也有得選」的情境,做不到才放寬
+    const score = (s) => { const cs = firstCats(s); const two = cs.some((c) => lastCount(s, c) >= 2); return (two ? 2 : 0) + (cs.length >= 2 ? 1 : 0); };
+    const top = Math.max(0, ...have.map(score));
+    const free = have.filter((s) => score(s) === top);
     if (free.length) {
-      // 以一位「錨點人物」為準,先問他/她有紀錄的情境;前兩題若找不到,就改問其他人有紀錄的情境
-      const anchor = weightedPick(shuffled(st.pool.map((p) => p.id), st.birth + 'o' + nPre).map((id) => st.pool.find((x) => x.id === id)), st.birth + 'a' + nPre);
+      // 以一位「錨點人物」為準,問他/她有紀錄的情境
+      const anchor = weightedPick(shuffled(st.pool.map((p) => p.id), seed + 'o').map((id) => st.pool.find((x) => x.id === id)), seed + 'a');
       const mine = free.filter((s) => anchor.acts[s]);
-      const pick = mine.length ? mine : (nPre < MIN_PRE ? free : []);
-      if (pick.length) return askSituation(shuffled(pick, st.birth + 's' + nPre)[0]);
+      return askSituation(shuffled(mine.length ? mine : free, seed + 's')[0]);
     }
   }
-  if (!hasL && feasible(st.pool, 'L', 1)) return askSituation('L');
-  askPlace();
-}
-
-// 出生地題:只在「至少兩種類型各有兩位以上」時才問,而且只列這些類型
-function askPlace() {
-  if (st.asked.some((a) => a.kind === 'place')) return result();
-  const n = {};
-  for (const p of st.pool) if (p.bp) n[p.bp] = (n[p.bp] || 0) + 1;
-  const types = data.bp.opts.filter((o) => (n[o.b] || 0) >= KEEP);
-  // 只在剩下的人全都有出生地類型時才問,避免把資料不明的人無聲地排除
-  if (types.length < 2 || !st.pool.every((p) => p.bp)) return result();
-  ask('最後一個問題', data.bp.text, '', types.map((o) => ({ t: o.t, pick: () => {
-    st.pool = st.pool.filter((p) => p.bp === o.b);
-    st.asked.push({ kind: 'place', text: o.t });
-    result();
-  } })));
+  if (!st.asked.some((a) => a.sit === 'L')) return askSituation('L');
+  result();
 }
 
 function askSituation(sit) {
   const def = data.sits[sit];
-  const n = st.asked.filter((a) => a.kind === 'sit').length + 1 + (st.room ? 1 : 0);   // 房間算情境 2
+  const n = sit === 'L' ? '第二題' : '第一題';
   backdrop(st.band.id, `${st.birth}s${n}`);
-  // 依稀的最後一刻:沒有人對應的記憶片段直接拿掉,不提供轉折
   const cc = catCount(st.pool, sit);
-  const cats = sit === 'L' ? CATS.filter((c) => (cc[c] || 0) > 0) : CATS;
-  ask(`情境 ${n}`, def.title, def.text, cats.map((c) => ({ t: def[c], pick: () => chooseCat(sit, c) })));
+  const cats = sit === 'L' ? CATS.filter((c) => (cc[c] || 0) > 0) : firstCats(sit);
+  ask(n, def.title, def.text, cats.map((c) => ({ t: def[c], pick: () => applyCat(sit, c) })));
 }
-function chooseCat(sit, c) {
-  const isL = sit === 'L';
-  const need = isL ? 0 : Math.max(0, preNeedNow() - 1);
-  const ok = (x) => {
-    const nx = byCat(st.pool, sit, x);
-    return nx.length >= (isL ? 1 : keepFor(st.usedSit.length)) && (isL || viable(nx, [...st.usedSit, sit], need));
-  };
-  if (ok(c)) return applyCat(sit, c, c, false);
-  const alt = pickAltW(CATS.filter((x) => x !== c && ok(x)), (x) => byCat(st.pool, sit, x).reduce((a, p) => a + (p.wt ?? 1), 0), st.birth + 'sa' + sit + c);
-  if (!alt) { // 找不到可行的選項:取剩最多的,再沒有就跳過這題
-    const count = catCount(st.pool, sit);
-    const best = CATS.filter((x) => (count[x] || 0) > 0).sort((a, b) => count[b] - count[a])[0];
-    if (!best) { st.usedSit.push(sit); st.asked.push({ kind: 'skip', sit }); return next(); }
-    return applyCat(sit, c, best, best !== c);
-  }
+function applyCat(sit, c) {
   const def = data.sits[sit];
-  interlude(isL
-    ? `然而記憶是模糊的。你以為自己記得的是「${def[c]}」,浮上心頭的卻是「${def[alt]}」。`
-    : `事與願違。你本想「${def[c]}」,局勢卻不容許;幾番周折之後,你走上了另一條路:「${def[alt]}」。`,
-  () => applyCat(sit, c, alt, true));
-}
-function applyCat(sit, chosen, eff, twisted) {
-  const def = data.sits[sit];
-  st.usedSit.push(sit);
-  st.pool = st.pool.filter((p) => p.acts[sit] && p.acts[sit].some((a) => a.c === eff));
-  st.asked.push({ kind: 'sit', sit, chosen, eff, twisted, title: def.title, scene: def.text, chosenText: def[chosen], text: def[eff] });
-  // 交完考卷、答完第一個情境題之後,主角在陌生的房間醒來(情境 2);從第一扇門繼續後面的情境
-  if (st.asked.filter((a) => a.kind === 'sit').length === 1) { st.room = true; return room(next); }
+  st.pool = st.pool.filter((p) => p.acts[sit] && p.acts[sit].some((a) => a.c === c));
+  st.asked.push({ kind: 'sit', sit, eff: c, title: def.title, text: def[c] });
   next();
 }
 
@@ -280,22 +203,17 @@ function result() {
   const others = order.map(byId).filter((q) => q !== p).sort((x, y) => tier(y) - tier(x)).slice(0, 3);
   const b = st.band;
 
-  const chain = st.asked.filter((a) => a.kind !== 'skip').map((a) => {
+  const chain = st.asked.map((a) => {
     const rows = [];
     const isL = a.kind === 'sit' && a.sit === 'L';
     if (a.kind === 'sit') rows.push(el('div', { class: 'q' }, a.title));
-    if (a.twisted) {
-      rows.push(el('div', { class: 'you off' }, isL ? '你原本以為記得的是:' : a.kind === 'career' ? '考試成績原本指向:' : '你原本選了:', a.chosenText));
-      rows.push(el('div', { class: 'twist' }, isL ? '記憶模糊了,浮上來的是:' : '故事轉折了,你實際走上的是:'));
-    }
     if (a.kind === 'career' && a.res) {
       const n = { lang: '語文', math: '數學', sci: '自然', soc: '社會' };
       rows.push(el('div', { class: 'q' }, '命運的考場'));
       rows.push(el('div', { class: 'you' }, `考試成績:${Object.entries(a.res.scores).map(([k, v]) => `${n[k]} ${v}`).join('、')}`));
     }
-    rows.push(el('div', { class: 'you' }, a.twisted ? a.text : (isL ? `你依稀記得:${a.text}` : a.kind === 'career' ? `志向:${a.text}` : `你選了:${a.text}`)));
+    rows.push(el('div', { class: 'you' }, (isL ? `你依稀記得:${a.text}` : a.kind === 'career' ? `志向:${a.text}` : `你選了:${a.text}`)));
     if (a.kind === 'career') rows.push(el('div', { class: 'real' }, p.c.includes(a.eff) ? `他/她的職業:${p.job}` : `他/她的職業是${p.job},不是這條志向,但他/她走過和你一樣的情境選擇`));
-    else if (a.kind === 'place') rows.push(el('div', { class: 'real' }, '他/她出生地的類型與此相符(這是本遊戲自行的分類,不是史實)'));
     else p.acts[a.sit].filter((x) => x.c === a.eff).forEach((x) => rows.push(el('div', { class: 'real' }, isL ? '他/她真正的結局:' : '他/她真正做的:', x.ev)));
     return el('li', {}, rows);
   });
@@ -352,12 +270,12 @@ function result() {
     bottom,
     el('div', { class: 'row' },
       el('a', { class: 'btn', href: `index.html#y=${p.ly}`, style: 'text-decoration:none' }, `到台灣事件簿,看 ${p.ly} 年前後的台灣`),
-      el('button', { class: 'btn ghost', type: 'button', onclick: () => begin(st.birth, null, st.round + 1, st.usedBands) }, '再玩一次(換一個時間)'),
+      el('button', { class: 'btn ghost', type: 'button', onclick: () => begin(st.birth, null, st.round + 1, st.usedBands) }, '再玩一次', el('small', { class: 'sub' }, '感覺上輩子不是他')),
       el('button', { class: 'btn ghost', type: 'button', onclick: () => treasure(render) }, '查看尋寶狀態'),
       el('button', { class: 'btn ghost', type: 'button', onclick: () => seen(render) }, '我看過的人物'),
       el('button', { class: 'btn ghost', type: 'button', onclick: birthdayPage }, '重新開始')),
     (saveEl = el('p', { class: 'persona' }, saveMsg)),
-    el('p', { class: 'persona sec' }, '這是娛樂用的配對,不代表你「真的」是誰。故事的轉折是為了讓你走完全程而設計的虛構情節;「他/她真正做的」都取自出處條目已載的事實,條目沒寫的就不列。' + (harm[p.id] ? '對遭到迫害的人,我們不評斷他們的選擇;該被檢視的,是加害的一方做了什麼。' : '歷史人物的選擇受限於當時的處境,我們無法以今天的角度簡單評斷。'),));
+    el('p', { class: 'persona sec' }, '這是娛樂用的配對,不代表你「真的」是誰。「他/她真正做的」都取自出處條目已載的事實,條目沒寫的就不列。' + (harm[p.id] ? '對遭到迫害的人,我們不評斷他們的選擇;該被檢視的,是加害的一方做了什麼。' : '歷史人物的選擇受限於當時的處境,我們無法以今天的角度簡單評斷。'),));
   const reveal = () => {
     backdrop(p.band, st.birth + 'r' + st.round);
     render();
@@ -370,9 +288,9 @@ function result() {
 
 /* ───── 登入、存檔、房間與尋寶 ───── */
 const KEYS = [
-  { k: 'y', name: '黃色', label: '日治時期台灣人', need: 5, cls: 'ky' },
-  { k: 'b', name: '淺藍色', label: '戰後遭國民政府迫害的政治受難者', need: 10, cls: 'kb' },
-  { k: 'p', name: '粉紅色', label: '女性人物', need: 5, cls: 'kp' },
+  { k: 'y', name: '黃色', label: '日治時期台灣人', need: 2, cls: 'ky' },
+  { k: 'b', name: '淺藍色', label: '戰後遭國民政府迫害的政治受難者', need: 2, cls: 'kb' },
+  { k: 'p', name: '粉紅色', label: '女性人物', need: 2, cls: 'kp' },
 ];
 let acct = null;   // { id|null(訪客), nick, got:[人物 id], hist:[{id,t}] }
 const personById = (id) => data.people.find((q) => q.id === id);
@@ -522,15 +440,9 @@ function accountBar() {
   render(); return box;
 }
 
-// 情境 2 分兩頁:第一頁醒來,第二頁是四扇門的房間
-function room(proceed) {
-  if (st) backdrop(st.band.id, st.birth + 'room');
-  show(el('p', { class: 'persona' }, '情境 2'), el('h2', {}, '你在一個陌生的房間醒來'),
-    el('p', { class: 'scene' }, '您起了床,揉揉眼睛,看見眼前有幾道門。'),
-    el('div', { class: 'row' }, el('button', { class: 'btn', type: 'button', onclick: () => roomDoors(proceed) }, '繼續')));
-}
 // 立體房間:左牆兩扇門(粉紅在靠邊、開著的在靠中間),右牆兩扇門(黃在靠中間、藍在靠邊),門與門之間掛一盞燈或一幅畫
 function roomDoors(proceed) {
+  if (st) backdrop(st.band.id, st.birth + 'room');
   const NS = 'http://www.w3.org/2000/svg';
   const S = (tag, attrs = {}, ...kids) => { const n = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); kids.forEach((c) => c && n.append(c)); return n; };
   // 牆面透視:side 'L'/'R';x 是離畫面邊緣的距離(0 最近、130 在最深處的牆角),f 是高度比例(0 地板、1 天花板)
@@ -614,7 +526,8 @@ function roomDoors(proceed) {
   svg.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('rdoor')) { e.preventDefault(); const c = [...e.target.classList].find((x) => by[x]); if (c) by[c].onclick(); } });
   const legend = el('div', { class: 'dlegend' }, doors.map((d) => el('button', { type: 'button', class: `dl ${d.cls}${d.cls === 'd0' || d.lock.includes('open') ? ' on' : ''}`, onclick: d.onclick, 'aria-label': d.aria },
     el('span', { class: 'dot', 'aria-hidden': 'true' }), el('span', {}, el('b', {}, `${d.tag}・${d.state}`), el('small', {}, d.sub)))));
-  show(el('p', { class: 'persona' }, '情境 2'), el('h2', {}, '四扇門'),
+  show(el('h2', {}, '四扇門'),
+    el('p', { class: 'scene' }, '您起了床,揉揉眼睛,看見眼前有幾道門。'),
     el('p', { class: 'scene' }, '左牆兩扇、右牆兩扇。其中一扇敞開著,門縫透出光;另外三扇關著,顏色各不相同。'),
     el('div', { class: 'roomwrap' }, svg), legend,
     el('div', { class: 'row' }, el('button', { class: 'btn ghost', type: 'button', onclick: () => treasure(() => roomDoors(proceed)) }, '查看尋寶狀態')));
@@ -712,8 +625,7 @@ function harmBox(p) {
 function story(p, reveal) {
   const a = st.asked.find((x) => x.kind === 'career'); const r = a.res;
   const lines = [`放榜那天,成績單上寫著:${SUBJ[r.top]}最高,${SUBJ[r.second]}其次。${FLAVOR[r.top]}。`,
-    `老師看著成績單,對你說:「你最適合走『${careerName(a.chosen)}』這條路。」`];
-  if (a.twisted) lines.push(`可是時機不對,幾番波折之後,你改走了「${careerName(a.eff)}」之路。`);
+    `老師看著成績單,對你說:「你最適合走『${careerName(a.eff)}』這條路。」`];
   lines.push(p.c.includes(st.career)
     ? `你循著這條路,一步一步走下去。多年以後,你成了「${p.job}」。`
     : `然而命運另有安排——時局與機緣一再改寫你的計畫,你最後走上的,是「${p.job}」的人生。`);
@@ -724,10 +636,10 @@ function story(p, reveal) {
 }
 
 
-Promise.all([fetch('data/game.json?v=20261178').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }),
-  fetch('data/exam.json?v=20261178').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }),
-  fetch('data/harm.json?v=20261178').then((r) => (r.ok ? r.json() : {})).catch(() => ({})),
-  fetch('data/backdrops.json?v=20261178').then((r) => (r.ok ? r.json() : {})).catch(() => ({}))])
+Promise.all([fetch('data/game.json?v=20261180').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }),
+  fetch('data/exam.json?v=20261180').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }),
+  fetch('data/harm.json?v=20261180').then((r) => (r.ok ? r.json() : {})).catch(() => ({})),
+  fetch('data/backdrops.json?v=20261180').then((r) => (r.ok ? r.json() : {})).catch(() => ({}))])
   .then(([d, ex, h, b]) => { data = d; exam = ex; harm = h || {}; bd = b || {}; start(); })
   .catch(() => show(el('h1', {}, '找尋您的前世'),
     el('p', { class: 'err' }, '資料載入失敗。若是從檔案直接開啟,請改用本機伺服器或公開網址瀏覽。')));
