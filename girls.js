@@ -120,7 +120,7 @@ const Girls = {
   async enter(back) {
     if (!this.data) {
       show(el('p', { class: 'lead' }, '時光機啟動中…'));
-      try { const r = await fetch('data/girls.json?v=20261183'); if (!r.ok) throw new Error(r.status); this.data = await r.json(); }
+      try { const r = await fetch('data/girls.json?v=20261184'); if (!r.ok) throw new Error(r.status); this.data = await r.json(); }
       catch (e) { return show(el('p', { class: 'err', role: 'alert' }, '資料載入失敗,請稍後再試。'), el('div', { class: 'row' }, el('button', { class: 'btn', type: 'button', onclick: back }, '返回'))); }
     }
     this.intro(back);
@@ -239,7 +239,7 @@ const Girls = {
       el('div', { class: 'row' }, el('button', { class: 'btn', type: 'button', onclick: () => this.intro(back) }, '再走一趟'),
         canAsk ? (joinB = Hall.joinBtn('girls', score, '', join)) : null,
         Hall.on ? el('button', { class: 'btn ghost', type: 'button', onclick: () => Hall.page('girls', here) }, '看芳名錄') : null,
-        el('button', { class: 'btn ghost', type: 'button', onclick: back }, '離開')));
+        el('button', { class: 'btn ghost', type: 'button', onclick: back }, '繼續主線故事')));
     if (canAsk && !asked) Hall.worthAsking('girls', score).then((ok) => { if (ok && joinB && joinB.isConnected) Escape.ask('要加進芳名錄嗎?', [`這次找到 ${n} 位。要把它加進「少女華麗島」的芳名錄嗎?`], '加進芳名錄', '不加入', join); });
   },
 };
