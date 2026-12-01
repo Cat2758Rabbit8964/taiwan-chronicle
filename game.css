@@ -220,3 +220,23 @@ body.login .shopbar a{color:var(--red)}
 .toggle:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .btn.is-static{cursor:default;opacity:.8}.btn.is-static:hover{background:transparent}
 .btn small.sub{display:block;font-size:.75em;font-weight:400;opacity:.8}
+.grstart.on{border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}
+.grrules{margin:0;padding-left:1.2em;line-height:1.7}
+.grstat{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline}
+.letter{background:#f2e8d0;color:#3a2c1a;border-radius:6px;padding:12px 16px;border-left:5px solid #b9606f;margin:10px 0}
+.letter small{opacity:.7}.letter p{margin:4px 0 0;font-weight:700}
+.grwrap{width:min(640px,100%);margin:0 auto;overflow-x:auto}
+.grmap{display:block;width:100%;min-width:520px;height:auto;background:#15242e;border-radius:10px}
+.grmap .land{fill:#3d4a37;stroke:#8a9a74;stroke-width:1.5}
+.grmap .rail{fill:none;stroke:#c9bfa5;stroke-width:2.5}
+.grmap .ferry{fill:none;stroke:#79b4d6;stroke-width:2;stroke-dasharray:7 6}
+.grmap .hit{fill:transparent}
+.grmap .dot{fill:#1d1d1d;stroke:#d8d0bc;stroke-width:2}
+.grmap text{fill:#eee6d4;font-size:15px;paint-order:stroke;stroke:#14201c;stroke-width:3px}
+.grmap .been .dot{fill:#8d8470}
+.grmap .can{cursor:pointer}.grmap .can .dot{fill:#ffd36b;stroke:#fff4cf}.grmap .can text{fill:#ffe7a6;font-weight:700}
+.grmap .can:hover .dot,.grmap .can:focus-visible .dot{stroke:#fff;stroke-width:4}.grmap .can:focus{outline:none}
+.grmap .here .dot{fill:#ff6f91;stroke:#fff;stroke-width:3}.grmap .here text{fill:#ff9db3;font-weight:700}
+.grcard .grmsg{font-family:"Kaiti TC","KaiTi","DFKai-SB",serif;font-size:1.08em;line-height:1.9}
+.grfound{list-style:none;padding:0}.grfound li{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)}.grfound li b{margin-right:auto}
+.letter~details li.done{opacity:.6}

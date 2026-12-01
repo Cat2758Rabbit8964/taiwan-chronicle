@@ -150,3 +150,11 @@ grant select on public.hall_board to anon;
 ```
 
 注意:執行第 4 段後,舊版網頁(還在用直接新增的版本)會送不出成績,請在新版網頁上線後再執行,或兩者同時進行。刪除不當名字仍在 Table Editor 的 `hall` 表操作。
+
+## 少女華麗島榜(girls)
+粉紅色門後的尋人遊戲。分數 = 找到人數 ×100 + 剩餘步數,畫面顯示成「N 位(剩 M 步)」。請在 SQL Editor 再執行一次:
+
+```sql
+alter table public.hall drop constraint hall_subject_check;
+alter table public.hall add constraint hall_subject_check check (subject in ('lang','lang_en','lang_jp','math','sci','soc','xj','tb','music','girls'));
+```

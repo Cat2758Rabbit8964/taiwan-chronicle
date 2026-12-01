@@ -453,7 +453,7 @@ function roomDoors(proceed) {
       return door(K.cls, `${K.name}的門`, open ? '開著' : '關著', `鑰匙碎片 ${Math.min(n, K.need)} / ${K.need}`, () => {
         if (open && K.k === 'y') Escape.slip(proceed);
         else if (open && K.k === 'b') Music.campus(proceed);
-        else if (open) modal(`${K.name}的門開著`, ['鑰匙完成,門微微打開了一道縫。', '不過這扇門後面的世界,還沒有開放。']);
+        else if (open) Girls.enter(proceed);
         else modal(`${K.name}的門還關著`, [`需要集滿 ${K.need} 位${K.label}的鑰匙碎片,這扇門才會打開。`, `目前集到 ${n} 位。每一場遊戲揭曉的人物若屬於這一類,就會得到一個鑰匙碎片。`]);
       }, `${K.name}的門,${open ? '開著' : '關著'}`, `${K.cls}${open ? ' open' : ''}`);
     })];
@@ -634,10 +634,10 @@ function story(p, reveal) {
 }
 
 
-Promise.all([fetch('data/game.json?v=20261181').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }),
-  fetch('data/exam.json?v=20261181').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }),
-  fetch('data/harm.json?v=20261181').then((r) => (r.ok ? r.json() : {})).catch(() => ({})),
-  fetch('data/backdrops.json?v=20261181').then((r) => (r.ok ? r.json() : {})).catch(() => ({}))])
+Promise.all([fetch('data/game.json?v=20261182').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }),
+  fetch('data/exam.json?v=20261182').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }),
+  fetch('data/harm.json?v=20261182').then((r) => (r.ok ? r.json() : {})).catch(() => ({})),
+  fetch('data/backdrops.json?v=20261182').then((r) => (r.ok ? r.json() : {})).catch(() => ({}))])
   .then(([d, ex, h, b]) => { data = d; exam = ex; harm = h || {}; bd = b || {}; start(); })
   .catch(() => show(el('h1', {}, '找尋您的前世'),
     el('p', { class: 'err' }, '資料載入失敗。若是從檔案直接開啟,請改用本機伺服器或公開網址瀏覽。')));
