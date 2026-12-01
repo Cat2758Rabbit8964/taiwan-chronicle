@@ -226,11 +226,15 @@ body.login .shopbar a{color:var(--red)}
 .letter{background:#f2e8d0;color:#3a2c1a;border-radius:6px;padding:12px 16px;border-left:5px solid #b9606f;margin:10px 0}
 .letter small{opacity:.7}.letter p{margin:4px 0 0;font-weight:700}
 .grwrap{width:min(640px,100%);margin:0 auto;overflow-x:auto}
-.grmap{display:block;width:100%;min-width:520px;height:auto;background:#15242e;border-radius:10px}
+.grmap{display:block;width:100%;min-width:560px;height:auto;background:#15242e;border-radius:10px}
 .grmap .land{fill:#3d4a37;stroke:#8a9a74;stroke-width:1.5}
 .grmap .rail{fill:none;stroke:#c9bfa5;stroke-width:2.5}
 .grmap .ferry{fill:none;stroke:#79b4d6;stroke-width:2;stroke-dasharray:7 6}
 .grmap .hit{fill:transparent}
+.grmap .box{fill:#1b2f3b;stroke:#8fa6b4;stroke-width:1}
+.grmap .area{fill:none;stroke:#8fa6b4;stroke-width:1;stroke-dasharray:4 4}
+.grmap .mini{fill:#c9bfa5}
+.grmap text.boxname{font-size:13px;fill:#a9c0cd}
 .grmap .dot{fill:#1d1d1d;stroke:#d8d0bc;stroke-width:2}
 .grmap text{fill:#eee6d4;font-size:15px;paint-order:stroke;stroke:#14201c;stroke-width:3px}
 .grmap .been .dot{fill:#8d8470}
