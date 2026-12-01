@@ -240,7 +240,9 @@ body.login .shopbar a{color:var(--red)}
 .grmap .been .dot{fill:#8d8470}
 .grmap .can{cursor:pointer}.grmap .can .dot{fill:#ffd36b;stroke:#fff4cf}.grmap .can text{fill:#ffe7a6;font-weight:700}
 .grmap .can:hover .dot,.grmap .can:focus-visible .dot{stroke:#fff;stroke-width:4}.grmap .can:focus{outline:none}
+.grmap .ferry.coast{opacity:.55}
 .grmap .here .dot{fill:#ff6f91;stroke:#fff;stroke-width:3}.grmap .here text{fill:#ff9db3;font-weight:700}
 .grcard .grmsg{font-family:"Kaiti TC","KaiTi","DFKai-SB",serif;font-size:1.08em;line-height:1.9}
 .grfound{list-style:none;padding:0}.grfound li{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)}.grfound li b{margin-right:auto}
 .letter~details li.done{opacity:.6}
+.modal .grmsg{font-family:"Kaiti TC","KaiTi","DFKai-SB",serif;font-size:1.08em;line-height:1.9}
