@@ -124,7 +124,7 @@ const Girls = {
   async enter(back) {
     if (!this.data) {
       show(el('p', { class: 'lead' }, '時光機啟動中…'));
-      try { const r = await fetch('data/girls.json?v=20261193'); if (!r.ok) throw new Error(r.status); this.data = await r.json(); }
+      try { const r = await fetch('data/girls.json?v=20261194'); if (!r.ok) throw new Error(r.status); this.data = await r.json(); }
       catch (e) { return show(el('p', { class: 'err', role: 'alert' }, '資料載入失敗,請稍後再試。'), el('div', { class: 'row' }, el('button', { class: 'btn', type: 'button', onclick: back }, '返回'))); }
     }
     this.intro(back);

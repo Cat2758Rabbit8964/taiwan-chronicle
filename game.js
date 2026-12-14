@@ -597,8 +597,7 @@ function treasure(back) {
         el('div', { class: 'rtitle' }, `${K.label}　名冊`),
         have.length ? el('ol', {}, have.map((q) => el('li', {}, el('span', { class: 'rname' }, q.name), `　${q.life}　${q.job}`))) : el('p', { class: 'rempty' }, '(尚無人名)')));
   });
-  show(el('h2', {}, '尋寶狀態'), el('p', { class: 'lead' }, `已收集 ${acct.got.length} 位人物。同一個人符合多類時,每一類都會算。名冊的樣式是仿戒嚴時期公文的設計,只列姓名、生卒與職業。`),
-    !acct.id ? el('p', { class: 'persona' }, '您目前是訪客,這些收集不會保存。') : null,
+  show(el('h2', {}, '尋寶狀態'),
     ...sections, el('div', { class: 'row' }, el('button', { class: 'btn', type: 'button', onclick: back }, '回上一頁')));
 }
 
@@ -631,10 +630,10 @@ function story(p, reveal) {
 }
 
 
-Promise.all([fetch('data/game.json?v=20261193').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }),
-  fetch('data/exam.json?v=20261193').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }),
-  fetch('data/harm.json?v=20261193').then((r) => (r.ok ? r.json() : {})).catch(() => ({})),
-  fetch('data/backdrops.json?v=20261193').then((r) => (r.ok ? r.json() : {})).catch(() => ({}))])
+Promise.all([fetch('data/game.json?v=20261194').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }),
+  fetch('data/exam.json?v=20261194').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }),
+  fetch('data/harm.json?v=20261194').then((r) => (r.ok ? r.json() : {})).catch(() => ({})),
+  fetch('data/backdrops.json?v=20261194').then((r) => (r.ok ? r.json() : {})).catch(() => ({}))])
   .then(([d, ex, h, b]) => { data = d; exam = ex; harm = h || {}; bd = b || {}; start(); })
   .catch(() => show(el('h1', {}, '找尋您的前世'),
     el('p', { class: 'err' }, '資料載入失敗。若是從檔案直接開啟,請改用本機伺服器或公開網址瀏覽。')));
