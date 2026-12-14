@@ -153,7 +153,7 @@ const Escape = {
     const leaveMap = () => { document.removeEventListener('keydown', this.keyHandler); this.keyHandler = null; };
     const choose = () => {
       const s = spots[sel];
-      if (s.id === 'tw') { this.ask('回到原本的社會?', ['要離開這個時空,回到原本的社會,繼續你的故事嗎?'], '是', '否', () => { leaveMap(); proceed(); }); return; }
+      if (s.id === 'tw') { this.ask('回到原本的社會?', ['要離開這個時空,回到原本的社會,繼續您的故事嗎?'], '是', '否', () => { leaveMap(); proceed(); }); return; }
       const g = ESC_GAMES[s.id];
       this.ask(g.entry, [...g.story], '繼續', '返回', () => { leaveMap(); this.play(g, proceed); });
     };

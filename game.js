@@ -80,11 +80,10 @@ function birthdayPage() {
     if (birth > now.toISOString().slice(0, 10)) { msg.textContent = '生日不能晚於今天。'; return; }
     begin(birth, msg);
   } },
-    el('div', {}, el('label', {}, '你的出生年月日'), el('div', { class: 'dates' }, ySel, mSel, dSel)),
+    el('div', {}, el('label', {}, '您的出生年月日'), el('div', { class: 'dates' }, ySel, mSel, dSel)),
     el('button', { class: 'btn', type: 'submit' }, '出發'), msg);
   show(
     el('h1', {}, '找尋您的前世'),
-    el('p', { class: 'lead' }, '選擇生日,系統會把你帶回過去的某個時間。先走一趟命運的考場,再回答兩個問題,最後對回一位真實存在過的人,在歷史上真正做過的事。'),
     el('div', { class: 'card' }, form),
     typeof Hall !== 'undefined' && Hall.on ? el('div', { class: 'row' }, el('button', { class: 'btn ghost', type: 'button', onclick: () => Hall.page(null, birthdayPage) }, '芳名錄')) : null,
     accountBar());
@@ -93,7 +92,7 @@ function birthdayPage() {
 function begin(birth, msg, round = 0, usedBands = []) {
   let ok = qualifiedBands(birth);
   if (!ok.length) {
-    if (msg) msg.textContent = '這個生日太早了,資料庫裡沒有足夠在你出生前就已過世的人物。';
+    if (msg) msg.textContent = '這個生日太早了,資料庫裡沒有足夠在您出生前就已過世的人物。';
     return;
   }
   const fresh = ok.filter((b) => !usedBands.includes(b.id));
@@ -179,8 +178,8 @@ function next() {
 
 function askSituation(sit) {
   const def = data.sits[sit];
-  const n = sit === 'L' ? '第二題' : '第一題';
-  backdrop(st.band.id, `${st.birth}s${n}`);
+  const n = '某一天';
+  backdrop(st.band.id, `${st.birth}s${sit}`);
   const cc = catCount(st.pool, sit);
   const cats = sit === 'L' ? CATS.filter((c) => (cc[c] || 0) > 0) : firstCats(sit);
   ask(n, def.title, def.text, cats.map((c) => ({ t: def[c], pick: () => applyCat(sit, c) })));
@@ -211,8 +210,8 @@ function result() {
       rows.push(el('div', { class: 'q' }, '命運的考場'));
       rows.push(el('div', { class: 'you' }, `考試成績:${Object.entries(a.res.scores).map(([k, v]) => `${n[k]} ${v}`).join('、')}`));
     }
-    rows.push(el('div', { class: 'you' }, (isL ? `你依稀記得:${a.text}` : a.kind === 'career' ? `志向:${a.text}` : `你選了:${a.text}`)));
-    if (a.kind === 'career') rows.push(el('div', { class: 'real' }, p.c.includes(a.eff) ? `他/她的職業:${p.job}` : `他/她的職業是${p.job},不是這條志向,但他/她走過和你一樣的情境選擇`));
+    rows.push(el('div', { class: 'you' }, (isL ? `您依稀記得:${a.text}` : a.kind === 'career' ? `志向:${a.text}` : `您選了:${a.text}`)));
+    if (a.kind === 'career') rows.push(el('div', { class: 'real' }, p.c.includes(a.eff) ? `他/她的職業:${p.job}` : `他/她的職業是${p.job},不是這條志向,但他/她走過和您一樣的情境選擇`));
     else p.acts[a.sit].filter((x) => x.c === a.eff).forEach((x) => rows.push(el('div', { class: 'real' }, isL ? '他/她真正的結局:' : '他/她真正做的:', x.ev)));
     return el('li', {}, rows);
   });
@@ -259,7 +258,7 @@ function result() {
     el('div', { class: 'card' },
       el('div', { class: 'big' }, p.name),
       el('p', {}, el('span', { class: 'tag' }, p.country), el('span', { class: 'tag' }, p.life), el('span', { class: 'tag' }, p.job)),
-      el('div', { class: 'sec' }, el('h3', {}, '你走過的路,與他/她實際做過的事'), el('ol', { class: 'chain' }, chain)),
+      el('div', { class: 'sec' }, el('h3', {}, '您走過的路,與他/她實際做過的事'), el('ol', { class: 'chain' }, chain)),
       el('div', { class: 'sec' }, el('h3', {}, '他/她做過的事'), el('p', {}, p.story)),
       el('div', { class: 'sec' }, el('h3', {}, '後來的遭遇'), el('p', {}, p.fate)),
       harmBox(p),
@@ -268,12 +267,12 @@ function result() {
     others.length ? el('div', { class: 'sec' }, el('h3', {}, '走過同一條路的其他人'), el('div', { class: 'also' }, others.map(otherLine))) : null,
     bottom,
     el('div', { class: 'row' },
-      el('button', { class: 'btn ghost', type: 'button', onclick: () => begin(st.birth, null, st.round + 1, st.usedBands) }, '再玩一次', el('small', { class: 'sub' }, '感覺上輩子不是他')),
+      el('button', { class: 'btn ghost', type: 'button', onclick: () => begin(st.birth, null, st.round + 1, st.usedBands) }, '再玩一次', el('small', { class: 'sub' }, '這不是我的前世')),
       el('button', { class: 'btn ghost', type: 'button', onclick: () => treasure(render) }, '查看尋寶狀態'),
       el('button', { class: 'btn ghost', type: 'button', onclick: () => seen(render) }, '我看過的人物'),
       el('button', { class: 'btn ghost', type: 'button', onclick: birthdayPage }, '重新開始')),
     (saveEl = el('p', { class: 'persona' }, saveMsg)),
-    el('p', { class: 'persona sec' }, '這是娛樂用的配對,不代表你「真的」是誰。「他/她真正做的」都取自出處條目已載的事實,條目沒寫的就不列。' + (harm[p.id] ? '對遭到迫害的人,我們不評斷他們的選擇;該被檢視的,是加害的一方做了什麼。' : '歷史人物的選擇受限於當時的處境,我們無法以今天的角度簡單評斷。'),));
+    el('p', { class: 'persona sec' }, '這是娛樂用的配對,不代表您「真的」是誰。「他/她真正做的」都取自出處條目已載的事實,條目沒寫的就不列。' + (harm[p.id] ? '對遭到迫害的人,我們不評斷他們的選擇;該被檢視的,是加害的一方做了什麼。' : '歷史人物的選擇受限於當時的處境,我們無法以今天的角度簡單評斷。'),));
   const reveal = () => {
     backdrop(p.band, st.birth + 'r' + st.round);
     render();
@@ -319,7 +318,7 @@ function confirmLeave(href, newTab) {
   let host = href; try { host = new URL(href, location.href).hostname || href; } catch (e) { /* 保留原字串 */ }
   back.append(el('div', { class: 'modal', role: 'dialog', 'aria-modal': 'true', 'aria-label': '即將離開遊戲' },
     el('h2', {}, '即將離開遊戲'),
-    el('p', {}, newTab ? `這個連結會在新分頁開啟 ${host}。遊戲會留在這個分頁。` : '你要前往的頁面不在遊戲裡。離開後,這一場還沒走完的進度不會保留(已登入並存檔的收集不受影響)。'),
+    el('p', {}, newTab ? `這個連結會在新分頁開啟 ${host}。遊戲會留在這個分頁。` : '您要前往的頁面不在遊戲裡。離開後,這一場還沒走完的進度不會保留(已登入並存檔的收集不受影響)。'),
     el('p', { class: 'persona' }, '要繼續前往嗎?'),
     el('div', { class: 'row' }, go, stay)));
   document.body.append(back); document.addEventListener('keydown', onKey); stay.focus();
@@ -334,15 +333,15 @@ document.addEventListener('click', (e) => {
 });
 
 /* ───── 底圖:淡淡的台灣老照片,放在所有內容的後面;換一個情境就換一張 ───── */
-const bgBox = { layer: null, credit: null, cur: null, used: new Set() };
+const bgBox = { layer: null, cur: null, used: new Set() };
 function backdrop(band, salt) {
   try {
-    const pool = (bd[band] && bd[band].length) ? bd[band] : Object.values(bd).flat();
+    // 只用公有領域的照片,頁面上不必標示出處(CC 授權的照片依授權條款必須標示,所以不用)
+    const free = (list) => (list || []).filter((c) => c.l === '公有領域');
+    const pool = free(bd[band]).length ? free(bd[band]) : free(Object.values(bd).flat());
     if (!pool.length || typeof Image === 'undefined') return;
     if (!bgBox.layer) {
       bgBox.layer = document.createElement('div'); bgBox.layer.className = 'bg'; bgBox.layer.setAttribute('aria-hidden', 'true'); document.body.prepend(bgBox.layer);
-      const f = document.querySelector && document.querySelector('footer');
-      if (f) { bgBox.credit = document.createElement('p'); bgBox.credit.className = 'bgcredit'; f.append(bgBox.credit); }
     }
     // 從依 salt 決定的位置開始,挑一張這一輪還沒用過的(用完才重來),所以換情境一定換圖、也盡量不重複
     const start0 = hash(`${salt}:${band}`) % pool.length;
@@ -356,7 +355,6 @@ function backdrop(band, salt) {
       if (bgBox.cur !== pick) return;
       bgBox.layer.classList.remove('on');
       setTimeout(() => { if (bgBox.cur !== pick) return; bgBox.layer.style.backgroundImage = `url("${url}")`; bgBox.layer.classList.add('on'); }, 350);
-      if (bgBox.credit) bgBox.credit.replaceChildren(`背景圖:${pick.c}(Wikimedia Commons,${pick.l}) `, Object.assign(document.createElement('a'), { href: `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(pick.f)}`, target: '_blank', rel: 'noopener', textContent: '看原圖' }));
     };
     img.src = url;
   } catch (e) { /* 底圖只是裝飾,失敗就沒有 */ }
@@ -392,7 +390,7 @@ function start() {
 }
 // 這個 ID 還沒人用:取綽號,用這個 ID 建立存檔
 function newPlayer(id) {
-  const nickIn = el('input', { type: 'text', maxlength: '12', autocomplete: 'off', 'aria-label': '綽號(最多 12 字)', placeholder: '你的綽號(最多 12 字)' });
+  const nickIn = el('input', { type: 'text', maxlength: '12', autocomplete: 'off', 'aria-label': '綽號(最多 12 字)', placeholder: '您的綽號(最多 12 字)' });
   const msg = el('p', { class: 'err', role: 'alert' });
   const make = el('button', { class: 'btn', type: 'button', onclick: async () => {
     const nick = nickIn.value.trim(); msg.textContent = '';
@@ -405,7 +403,7 @@ function newPlayer(id) {
   } }, '建立存檔並開始');
   nickIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') make.click(); });
   paperPage(el('p', { class: 'persona' }, `遊戲 ID:${id}`), el('h2', {}, '這個 ID 還沒有人使用'),
-    el('p', { class: 'lead' }, '請為自己取一個綽號(最多 12 字),芳名錄會用到。我們會用這個 ID 為你建立存檔。請記住這組 ID,下次要用它登入;ID 忘記了無法找回。'),
+    el('p', { class: 'lead' }, '請為自己取一個綽號(最多 12 字),芳名錄會用到。我們會用這個 ID 為您建立存檔。請記住這組 ID,下次要用它登入;ID 忘記了無法找回。'),
     nickIn, msg, el('div', { class: 'row' }, make, el('button', { class: 'btn', type: 'button', onclick: start }, '回上一步')));
   nickIn.focus();
 }
@@ -427,7 +425,7 @@ function accountBar() {
   if (!acct) return null;
   const box = el('div', { class: 'acct' });
   const render = () => {
-    if (!acct.id) { box.replaceChildren(el('span', {}, '目前是訪客,收集不會保存。'), el('button', { class: 'btn ghost', type: 'button', onclick: start }, '登入或創建 ID')); return; }
+    if (!acct.id) { box.replaceChildren(el('button', { class: 'btn ghost', type: 'button', onclick: start }, '登入或創建 ID')); return; }
     box.replaceChildren(el('span', {}, `${acct.nick} · ID ${acct.id}`),
       el('button', { class: 'btn ghost', type: 'button', onclick: () => { setAcct(null); start(); } }, '登出'),
       el('button', { class: 'btn ghost', type: 'button', onclick: confirmDel }, '刪除我的存檔'));
@@ -447,14 +445,14 @@ function roomDoors(proceed) {
   const pt = (side, x, f) => { const yb = 280 - 0.6923 * x, yt = 0.5385 * x; return `${side === 'L' ? x : 400 - x},${(yb + (yt - yb) * f).toFixed(1)}`; };
   const quad = (side, x1, x2, f1, f2) => [pt(side, x1, f1), pt(side, x1, f2), pt(side, x2, f2), pt(side, x2, f1)].join(' ');
   const door = (cls, tag, state, sub, onclick, aria, lock) => ({ cls, tag, state, sub, onclick, aria, lock });
-  const doors = [door('d0', '第一扇門', '開著', '繼續你的故事', proceed, '第一扇門,開著,可以繼續你的故事', null),
+  const doors = [door('d0', '第一扇門', '開著', '繼續您的故事', proceed, '第一扇門,開著,可以繼續您的故事', null),
     ...KEYS.map((K, i) => {
       const n = keyHave(K).length, open = n >= K.need;
       return door(K.cls, `${K.name}的門`, open ? '開著' : '關著', `鑰匙碎片 ${Math.min(n, K.need)} / ${K.need}`, () => {
         if (open && K.k === 'y') Escape.slip(proceed);
         else if (open && K.k === 'b') Music.campus(proceed);
         else if (open) Girls.enter(proceed);
-        else modal(`${K.name}的門還關著`, [`需要集滿 ${K.need} 位${K.label}的鑰匙碎片,這扇門才會打開。`, `目前集到 ${n} 位。每一場遊戲揭曉的人物若屬於這一類,就會得到一個鑰匙碎片。`]);
+        else modal(`${K.name}的門還關著`, ['當您對您的前世有所懷疑時,這扇門就有可能打開。']);
       }, `${K.name}的門,${open ? '開著' : '關著'}`, `${K.cls}${open ? ' open' : ''}`);
     })];
   const by = Object.fromEntries(doors.map((d) => [d.cls, d]));
@@ -524,9 +522,8 @@ function roomDoors(proceed) {
   svg.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('rdoor')) { e.preventDefault(); const c = [...e.target.classList].find((x) => by[x]); if (c) by[c].onclick(); } });
   const legend = el('div', { class: 'dlegend' }, doors.map((d) => el('button', { type: 'button', class: `dl ${d.cls}${d.cls === 'd0' || d.lock.includes('open') ? ' on' : ''}`, onclick: d.onclick, 'aria-label': d.aria },
     el('span', { class: 'dot', 'aria-hidden': 'true' }), el('span', {}, el('b', {}, `${d.tag}・${d.state}`), el('small', {}, d.sub)))));
-  show(el('h2', {}, '四扇門'),
-    el('p', { class: 'scene' }, '您起了床,揉揉眼睛,看見眼前有幾道門。'),
-    el('p', { class: 'scene' }, '左牆兩扇、右牆兩扇。其中一扇敞開著,門縫透出光;另外三扇關著,顏色各不相同。'),
+  show(el('h2', {}, '出社會的前一晚'),
+    el('p', { class: 'scene' }, '您做了一個穿越時空的夢。夢裡的您在昏暗的房間中醒來,眼前有四扇門,請決定您要向哪裡走。'),
     el('div', { class: 'roomwrap' }, svg), legend,
     el('div', { class: 'row' }, el('button', { class: 'btn ghost', type: 'button', onclick: () => treasure(() => roomDoors(proceed)) }, '查看尋寶狀態')));
 }
@@ -540,10 +537,10 @@ function collect(p) {
 }
 function announce(p, r) {
   if (!r.hit.length) return;
-  if (!r.first) { modal('這位人物你已經收集過了', [`${p.name}已經在你的名冊裡,不會重複計算。`]); return; }
+  if (!r.first) { modal('這位人物您已經收集過了', [`${p.name}已經在您的名冊裡,不會重複計算。`]); return; }
   const lines = r.hit.map((K) => { const n = keyHave(K).length; return `${K.name}鑰匙碎片:${Math.min(n, K.need)} / ${K.need}(${K.label})${n >= K.need ? ' ——鑰匙集滿了!回到房間,那扇門已經可以打開。' : ''}`; });
-  if (!acct.id) lines.push('你目前是訪客,關掉網頁後這些碎片就不見了。');
-  modal(`恭喜!你得到了鑰匙碎片`, [`${p.name}符合:`, ...lines]);
+  if (!acct.id) lines.push('您目前是訪客,關掉網頁後這些碎片就不見了。');
+  modal(`恭喜!您得到了鑰匙碎片`, [`${p.name}符合:`, ...lines]);
 }
 async function persist() {
   if (!acct || !acct.id) return acct && acct.hist.length ? '未登入,這次的收集不會被保存。' : '';
@@ -559,7 +556,7 @@ function seen(back) {
   const list = (acct ? acct.got : []).map(personById).filter(Boolean);
   show(el('h2', {}, '我看過的人物'),
     el('p', { class: 'lead' }, list.length ? `共 ${list.length} 位。按「查看」可以讀這位人物的介紹。` : '還沒有看過任何人物,揭曉您的前世之後,這裡就會有名單。'),
-    !acct || !acct.id ? el('p', { class: 'persona' }, '你目前是訪客,這份名單只在這次遊戲裡有效。') : null,
+    !acct || !acct.id ? el('p', { class: 'persona' }, '您目前是訪客,這份名單只在這次遊戲裡有效。') : null,
     el('ul', { class: 'seen' }, list.map((q) => el('li', {}, el('span', {}, el('b', {}, q.name), ` (${q.life} · ${q.job})`),
       el('button', { class: 'btn ghost', type: 'button', 'aria-label': `查看${q.name}`, onclick: () => profile(q, () => seen(back)) }, '查看')))),
     el('div', { class: 'row' }, el('button', { class: 'btn', type: 'button', onclick: back }, '回上一頁')));
@@ -601,14 +598,14 @@ function treasure(back) {
         have.length ? el('ol', {}, have.map((q) => el('li', {}, el('span', { class: 'rname' }, q.name), `　${q.life}　${q.job}`))) : el('p', { class: 'rempty' }, '(尚無人名)')));
   });
   show(el('h2', {}, '尋寶狀態'), el('p', { class: 'lead' }, `已收集 ${acct.got.length} 位人物。同一個人符合多類時,每一類都會算。名冊的樣式是仿戒嚴時期公文的設計,只列姓名、生卒與職業。`),
-    !acct.id ? el('p', { class: 'persona' }, '你目前是訪客,這些收集不會保存。') : null,
+    !acct.id ? el('p', { class: 'persona' }, '您目前是訪客,這些收集不會保存。') : null,
     ...sections, el('div', { class: 'row' }, el('button', { class: 'btn', type: 'button', onclick: back }, '回上一頁')));
 }
 
 
 /* ───── 放榜之後:從成績單說起,一路引導到這個人最後的行業 ───── */
 const SUBJ = { lang: '語文', math: '數學', sci: '自然', soc: '社會' };
-const FLAVOR = { lang: '你總能在字句裡讀出世界的形狀', math: '你習慣在數字與規則裡找答案', sci: '你對生命與自然,永遠有問不完的問題', soc: '你比別人更在意人與人之間的規矩' };
+const FLAVOR = { lang: '您總能在字句裡讀出世界的形狀', math: '您習慣在數字與規則裡找答案', sci: '您對生命與自然,永遠有問不完的問題', soc: '您比別人更在意人與人之間的規矩' };
 // 「加害者是誰・這樣的對待合理嗎」:指名實際動手的政權與機關,只列有出處的事實,查得到才寫「後來」
 function harmBox(p) {
   const h = harm[p.id];
@@ -623,21 +620,21 @@ function harmBox(p) {
 function story(p, reveal) {
   const a = st.asked.find((x) => x.kind === 'career'); const r = a.res;
   const lines = [`放榜那天,成績單上寫著:${SUBJ[r.top]}最高,${SUBJ[r.second]}其次。${FLAVOR[r.top]}。`,
-    `老師看著成績單,對你說:「你最適合走『${careerName(a.eff)}』這條路。」`];
+    `老師看著成績單,對您說:「您最適合走『${careerName(a.eff)}』這條路。」`];
   lines.push(p.c.includes(st.career)
-    ? `你循著這條路,一步一步走下去。多年以後,你成了「${p.job}」。`
-    : `然而命運另有安排——時局與機緣一再改寫你的計畫,你最後走上的,是「${p.job}」的人生。`);
-  lines.push('這是怎樣的一生?翻到下一頁,就知道你是誰。');
-  show(el('p', { class: 'persona' }, '放榜之後'), el('h2', {}, '你的故事'),
+    ? `您循著這條路,一步一步走下去。多年以後,您成了「${p.job}」。`
+    : `然而命運另有安排——時局與機緣一再改寫您的計畫,您最後走上的,是「${p.job}」的人生。`);
+  lines.push('這是怎樣的一生?翻到下一頁,就知道您是誰。');
+  show(el('h2', {}, '您的故事'),
     ...lines.map((x) => el('p', { class: 'scene' }, x)),
     el('div', { class: 'row' }, el('button', { class: 'btn', type: 'button', onclick: reveal }, '揭曉您的前世')));
 }
 
 
-Promise.all([fetch('data/game.json?v=20261186').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }),
-  fetch('data/exam.json?v=20261186').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }),
-  fetch('data/harm.json?v=20261186').then((r) => (r.ok ? r.json() : {})).catch(() => ({})),
-  fetch('data/backdrops.json?v=20261186').then((r) => (r.ok ? r.json() : {})).catch(() => ({}))])
+Promise.all([fetch('data/game.json?v=20261193').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }),
+  fetch('data/exam.json?v=20261193').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }),
+  fetch('data/harm.json?v=20261193').then((r) => (r.ok ? r.json() : {})).catch(() => ({})),
+  fetch('data/backdrops.json?v=20261193').then((r) => (r.ok ? r.json() : {})).catch(() => ({}))])
   .then(([d, ex, h, b]) => { data = d; exam = ex; harm = h || {}; bd = b || {}; start(); })
   .catch(() => show(el('h1', {}, '找尋您的前世'),
     el('p', { class: 'err' }, '資料載入失敗。若是從檔案直接開啟,請改用本機伺服器或公開網址瀏覽。')));

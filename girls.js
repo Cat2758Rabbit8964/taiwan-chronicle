@@ -124,7 +124,7 @@ const Girls = {
   async enter(back) {
     if (!this.data) {
       show(el('p', { class: 'lead' }, '時光機啟動中…'));
-      try { const r = await fetch('data/girls.json?v=20261186'); if (!r.ok) throw new Error(r.status); this.data = await r.json(); }
+      try { const r = await fetch('data/girls.json?v=20261193'); if (!r.ok) throw new Error(r.status); this.data = await r.json(); }
       catch (e) { return show(el('p', { class: 'err', role: 'alert' }, '資料載入失敗,請稍後再試。'), el('div', { class: 'row' }, el('button', { class: 'btn', type: 'button', onclick: back }, '返回'))); }
     }
     this.intro(back);
@@ -138,10 +138,10 @@ const Girls = {
       el('p', { class: 'scene' }, '在歷史的洪流中,曾有少女們對社會的想望被塵封在那個時代,留待後人們訴說給世人。'),
       el('p', { class: 'scene' }, '敬請踏上時光機,尋找及證明她們的存在……'),
       el('div', { class: 'card' }, el('h3', {}, '遊戲規則'), el('ul', { class: 'grrules' },
-        el('li', {}, `你有 ${GR_STEPS} 張車票(步數)。`),
+        el('li', {}, `您有 ${GR_STEPS} 張車票(步數)。`),
         el('li', {}, '遊戲目的:找到盡可能多的女性歷史人物。'),
         el('li', {}, `每張車票沿鐵路最多走 ${GR_HOPS} 站,或搭一段船。本島港口(⚓)沿海岸相隔兩港以內可直達,例如基隆可到台北、台中、蘇澳、花蓮。只有下車、下船的那一站能找到人。`),
-        el('li', {}, '地圖不會提示哪裡有人。每次移動後會收到一封信,告訴你某個人在哪裡。')),
+        el('li', {}, '地圖不會提示哪裡有人。每次移動後會收到一封信,告訴您某個人在哪裡。')),
         el('h3', {}, '遊戲攻略'), el('ul', { class: 'grrules' },
         el('li', {}, '大城市比較會有人。'),
         el('li', {}, '有某個離島有很多人。'))),
@@ -209,7 +209,7 @@ const Girls = {
         const here = sim.move(n);
         if (here && here.length) this.reveal(here, 0, back);
         else if (sim.over()) this.ending(back);
-        else this.board(back, here && this.data.women.some((w) => w.node === n) ? `${n}:這裡的蹤跡你已經找到了。` : `${n}:這裡暫時沒有找到她們的蹤跡。`);
+        else this.board(back, here && this.data.women.some((w) => w.node === n) ? `${n}:這裡的蹤跡您已經找到了。` : `${n}:這裡暫時沒有找到她們的蹤跡。`);
       });
     };
     const latest = sim.mail[sim.mail.length - 1];
@@ -258,8 +258,8 @@ const Girls = {
     const join = () => Hall.offer('girls', score, here, true);
     const canAsk = Hall.on && score > 0;
     let joinB = null;
-    show(el('p', { class: 'persona' }, '失落的少女世界'), el('h2', {}, left ? '車票用完了' : '你找到了每一位'),
-      el('p', { class: 'lead' }, left ? `你找到了 ${n} 位女性。還有 ${left} 位的蹤跡,等待下一趟旅程。` : `你找到了全部 ${n} 位女性,還剩 ${sim.steps} 步。`),
+    show(el('p', { class: 'persona' }, '失落的少女世界'), el('h2', {}, left ? '車票用完了' : '您找到了每一位'),
+      el('p', { class: 'lead' }, left ? `您找到了 ${n} 位女性。還有 ${left} 位的蹤跡,等待下一趟旅程。` : `您找到了全部 ${n} 位女性,還剩 ${sim.steps} 步。`),
       n ? el('ul', { class: 'grfound' }, sim.found.map((w) => el('li', {}, el('b', {}, w.name), `(${w.node})`,
         el('button', { type: 'button', class: 'btn ghost', onclick: () => show(this.card(w), el('div', { class: 'row' }, el('button', { class: 'btn', type: 'button', onclick: here }, '返回'))) }, '查看')))) : null,
       el('div', { class: 'row' }, el('button', { class: 'btn', type: 'button', onclick: () => this.intro(back) }, '再走一趟'),

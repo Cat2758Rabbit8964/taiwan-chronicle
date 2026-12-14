@@ -4,7 +4,7 @@
    考試過程不告知對錯;交卷後回到考場,再由「查看考試結果」看分數與逐題對照。 */
 const SUBJECTS = [
   { id: 'lang', name: '語文', secs: 100, intro: '限時 100 秒,題目不限數量,一題接一題,答對越多越好。英文為單字填空;日文為單字、動詞形容詞活用與文法選擇題。答錯不扣分。英文每答對 1 題 10 分,日文每答對 1 題 5 分。成績單最多計 100 分,芳名錄以實際分數計(沒有上限)。' },
-  { id: 'math', name: '數學', secs: 120, intro: '限時 120 秒,四則運算湊目標。電腦給你 4 個 1 到 10 的數字和一個目標數字(1 到 100),用 + − × ÷ 和括號把 4 個數字各用一次,算出目標。題目一題接一題出,解得越多分越高:每題 20 分。成績單最多計 100 分,芳名錄以實際分數計(沒有上限)。' },
+  { id: 'math', name: '數學', secs: 120, intro: '限時 120 秒,四則運算湊目標。電腦給您 4 個 1 到 10 的數字和一個目標數字(1 到 100),用 + − × ÷ 和括號把 4 個數字各用一次,算出目標。題目一題接一題出,解得越多分越高:每題 20 分。成績單最多計 100 分,芳名錄以實際分數計(沒有上限)。' },
   { id: 'sci', name: '自然', secs: 60, intro: '限時 60 秒,養一隻貓。用方向鍵或螢幕按鈕帶貓去吃東西,吃到東西貓就會長大(身體變長)。牆壁會穿過去,貓撞到自己的身體或時間到就結算。小魚乾 1 分、罐頭 2 分、金魚 5 分(只出現幾秒)。每 1 分換算 2 分;成績單最多計 100 分,芳名錄以實際分數計(沒有上限)。' },
   { id: 'soc', name: '社會', secs: 90, intro: '限時 90 秒,題目不限數量,一題接一題(事件細節,不考年份),四選一,題目取自台灣事件簿。答錯不扣分。每答對 1 題 5 分。成績單最多計 100 分,芳名錄以實際分數計(沒有上限)。' },
 ];
@@ -77,7 +77,7 @@ function playEndless(ctx, subject, mount, finish, cfg) {
   let done = false, n = 0, right = 0; const log = []; let cur = null;
   const body = el('div', { class: 'stack' }); const prog = el('p', { class: 'persona' }, '');
   const give = (v) => {
-    log.push(`${log.length + 1}. ${cur.stem.replace(/\n/g, ' ')} 你的答案 ${v || '(空白)'} ${cfg.same(v, cur) ? '✔' : `✘(正解 ${cur.a})`}`);
+    log.push(`${log.length + 1}. ${cur.stem.replace(/\n/g, ' ')} 您的答案 ${v || '(空白)'} ${cfg.same(v, cur) ? '✔' : `✘(正解 ${cur.a})`}`);
     if (cfg.same(v, cur)) right++;
     next();
   };
@@ -192,7 +192,7 @@ function playMathB(ctx, subject, mount, finish) {
   const record = (skipped) => {
     const r = evalExpr(input.value); const ok = !skipped && r && r.value[1] === 1 && r.value[0] === target && sameNumbers(r.used, nums);
     if (ok) solved++;
-    log.push(`${nums.join('、')} → 目標 ${target}:${skipped ? '換題' : `你的算式 ${input.value.trim() || '(空白)'} ${ok ? '✔' : '✘'}`}`);
+    log.push(`${nums.join('、')} → 目標 ${target}:${skipped ? '換題' : `您的算式 ${input.value.trim() || '(空白)'} ${ok ? '✔' : '✘'}`}`);
     newQ(); render();
   };
   input.addEventListener('input', refresh);
@@ -310,15 +310,15 @@ const Exam = {
       });
       const goBtn = el('button', { class: 'btn', type: 'button', onclick: () => { if (allDecided) report(); } }, allDecided ? '公布成績單' : '每科都應考或跳過後,才能公布成績單');
       goBtn.disabled = !allDecided;
-      show(el('h2', {}, '命運的考場'), el('p', { class: 'lead' }, '求學階段,你要面對四科考試。每科一次,可以跳過,也可以單科補考(以最後一次為準)。交卷後的成績,會決定你走上的志向。'),
+      show(el('h2', {}, '命運的考場'), el('p', { class: 'lead' }, '這是上輩子的您求學階段最後一場考試,這場考試的結果將決定您的一生志業。'),
         el('div', { class: 'examgrid' }, cols), el('div', { class: 'row' }, goBtn, typeof Hall !== 'undefined' && Hall.on ? el('button', { class: 'btn ghost', type: 'button', onclick: () => Hall.page(null, hub) }, '芳名錄') : null));
     };
     const intro = (s) => {
       const startBtns = s.id === 'lang'
         ? [el('button', { class: 'btn', type: 'button', onclick: () => start(s, { lang: 'en' }) }, '用英文應考'), el('button', { class: 'btn', type: 'button', onclick: () => start(s, { lang: 'jp' }) }, '用日文應考')]
         : [el('button', { class: 'btn', type: 'button', onclick: () => start(s) }, '開始作答')];
-      show(el('p', { class: 'persona' }, `${s.name}科`), el('h2', {}, '考卷在你面前攤開'), el('p', { class: 'scene', style: 'white-space:pre-line' }, s.intro),
-        el('p', { class: 'persona' }, '作答時不會告訴你對錯;交卷後回到考場,按「查看考試結果」才看得到。'),
+      show(el('p', { class: 'persona' }, `${s.name}科`), el('h2', {}, '考卷在您面前攤開'), el('p', { class: 'scene', style: 'white-space:pre-line' }, s.intro),
+        el('p', { class: 'persona' }, '作答時不會告訴您對錯;交卷後回到考場,按「查看考試結果」才看得到。'),
         el('div', { class: 'row' }, ...startBtns, el('button', { class: 'btn ghost', type: 'button', onclick: hub }, '回考場')));
     };
     const start = (s, opt = {}) => {
@@ -333,7 +333,7 @@ const Exam = {
     // 時間到:先停在這一頁,按了才往下走(不在這裡公布成績或對錯)
     const timesUp = (s, then) => show(el('p', { class: 'persona' }, `${s.name}科`), el('h1', {}, '時間到!'),
       el('p', { class: 'scene' }, '鈴聲響起,監考老師走過來收走了考卷。請放下筆。'),
-      el('p', { class: 'persona' }, '作答時不會告訴你對錯;回到考場後,按「查看考試結果」才看得到。'),
+      el('p', { class: 'persona' }, '作答時不會告訴您對錯;回到考場後,按「查看考試結果」才看得到。'),
       el('div', { class: 'row' }, el('button', { class: 'btn', type: 'button', onclick: then }, '交出考卷')));
     const viewResult = (s) => {
       const r = state[s.id];
@@ -346,7 +346,7 @@ const Exam = {
       const r = careerFromScores(scores); const name = (id) => SUBJECTS.find((s) => s.id === id).name;
       show(el('p', { class: 'persona' }, '成績單'), el('h2', {}, '考試結束'),
         el('div', { class: 'card' }, SUBJECT_ORDER.map((id) => el('p', {}, `${name(id)}:${scores[id]} 分${state[id].status === 'skipped' ? '(跳過)' : ''}`))),
-        el('p', { class: 'scene' }, `老師看著成績單說:你最擅長${name(r.top)},其次是${name(r.second)}。你最適合的志向是——「${careerLabel(r.career)}」。`),
+        el('p', { class: 'scene' }, `老師看著成績單說:您最擅長${name(r.top)},其次是${name(r.second)}。您最適合的志向是——「${careerLabel(r.career)}」。`),
         el('div', { class: 'row' }, el('button', { class: 'btn', type: 'button', onclick: () => onDone({ scores, ...r }) }, '帶著成績單出發'), el('button', { class: 'btn ghost', type: 'button', onclick: hub }, '回考場(補考)')));
     };
     hub();

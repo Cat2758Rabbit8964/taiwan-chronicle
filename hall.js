@@ -60,20 +60,20 @@ const Hall = {
       el('div', { class: 'row' }, el('button', { class: 'btn', type: 'button', onclick: () => this.page(subjectId, done) }, '看芳名錄'), el('button', { class: 'btn ghost', type: 'button', onclick: done }, '返回')));
     if (!this.qualifies(rows, raw)) {
       if (!say) return done();
-      return notice('這次還沒進前五名', `芳名錄只收各榜前五名。你這次的成績是 ${hallFmt(subjectId, raw)},再接再厲。`);
+      return notice('這次還沒進前五名', `芳名錄只收各榜前五名。您這次的成績是 ${hallFmt(subjectId, raw)},再接再厲。`);
     }
-    if (!this.id) return notice('登入遊戲 ID 才能留名', `你的成績 ${hallFmt(subjectId, raw)} 已經進得了前五名,但訪客不能上芳名錄。回到開頭用遊戲 ID 登入(或新建一個),下次就能留名。`);
+    if (!this.id) return notice('登入遊戲 ID 才能留名', `您的成績 ${hallFmt(subjectId, raw)} 已經進得了前五名,但訪客不能上芳名錄。回到開頭用遊戲 ID 登入(或新建一個),下次就能留名。`);
     const mine = rows.find((r) => r.name === this.nick);
-    if (mine && mine.score >= raw) { if (!say) return done(); return notice('還沒破你自己的紀錄', `你在這一科的最高紀錄是 ${hallFmt(subjectId, mine.score)},這次是 ${hallFmt(subjectId, raw)}。每個人在每一科只留最高分。`); }
+    if (mine && mine.score >= raw) { if (!say) return done(); return notice('還沒破您自己的紀錄', `您在這一科的最高紀錄是 ${hallFmt(subjectId, mine.score)},這次是 ${hallFmt(subjectId, raw)}。每個人在每一科只留最高分。`); }
     const go = async (btn) => {
       btn.disabled = true;
-      try { const res = await this.submit(subjectId, raw, note); if (res === 'kept') return notice('還沒破你自己的紀錄', '每個人在每一科只留最高分,這次沒有超過你之前的紀錄。'); this.page(subjectId, done); }
+      try { const res = await this.submit(subjectId, raw, note); if (res === 'kept') return notice('還沒破您自己的紀錄', '每個人在每一科只留最高分,這次沒有超過您之前的紀錄。'); this.page(subjectId, done); }
       catch (e) { show(el('p', { class: 'err', role: 'alert' }, '送出失敗,請稍後再試。'), el('div', { class: 'row' }, el('button', { class: 'btn', type: 'button', onclick: done }, '返回'))); }
     };
     if (say) { const tmp = { disabled: false }; return go(tmp); }
     const send = el('button', { class: 'btn', type: 'button', onclick: () => go(send) }, `以「${this.nick}」留名`);
-    show(el('p', { class: 'persona' }, `${meta[1]} · 芳名錄`), el('h2', {}, `恭喜!你的${meta[2]} ${hallFmt(subjectId, raw)},進入前五名`),
-      el('p', { class: 'lead' }, '要不要把綽號寫在芳名錄上?送出後全站玩家都看得到;每個人在每一科只留最高分。只會送出你的綽號、科目和成績。'),
+    show(el('p', { class: 'persona' }, `${meta[1]} · 芳名錄`), el('h2', {}, `恭喜!您的${meta[2]} ${hallFmt(subjectId, raw)},進入前五名`),
+      el('p', { class: 'lead' }, '要不要把綽號寫在芳名錄上?送出後全站玩家都看得到;每個人在每一科只留最高分。只會送出您的綽號、科目和成績。'),
       el('div', { class: 'row' }, send, el('button', { class: 'btn ghost', type: 'button', onclick: done }, '不留名')));
   },
   // 芳名錄頁:四科各前五名
@@ -83,7 +83,7 @@ const Hall = {
     for (const [id, name, unit] of HALL_SUBJECTS) {
       let rows = null; try { rows = await this.top(id); } catch (e) { /* 顯示讀取失敗 */ }
       cards.push(el('div', { class: 'card', style: id === focus ? 'border-color:var(--accent)' : '' }, el('h3', {}, `${name}(${unit})`),
-        rows === null ? el('p', { class: 'err' }, '讀取失敗') : rows.length ? el('ol', { class: 'detail' }, rows.map((r) => el('li', {}, `${r.name}:${hallFmt(id, r.score)}${r.note ? `(${r.note})` : ''}`))) : el('p', { class: 'persona' }, '還沒有人留名,等你來寫下第一筆。')));
+        rows === null ? el('p', { class: 'err' }, '讀取失敗') : rows.length ? el('ol', { class: 'detail' }, rows.map((r) => el('li', {}, `${r.name}:${hallFmt(id, r.score)}${r.note ? `(${r.note})` : ''}`))) : el('p', { class: 'persona' }, '還沒有人留名,等您來寫下第一筆。')));
     }
     show(el('h2', {}, '芳名錄'), el('p', { class: 'lead' }, '每一科的前五名。'), el('div', { class: 'stack' }, cards), el('div', { class: 'row' }, el('button', { class: 'btn', type: 'button', onclick: back }, '回上一頁')));
   },
